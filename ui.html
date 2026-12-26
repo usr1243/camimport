@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>CamImport</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--sub:#6c6c70;--line:#e5e5ea;--chip:#f2f2f7;
+  --accent:#0a84ff;--accent-text:#fff;--ok:#1f9d55;--bad:#d92d20;--warn:#c4620a;--idle:#8e8e93;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--card:#2c2c2e;--text:#f5f5f7;--sub:#9a9aa0;--line:#3d3d40;--chip:#3a3a3c;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:620px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:11px;flex:none}
+header h1{font-size:21px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--sub);font-size:12.5px}
+header .grow{flex:1;min-width:0}
+.master{display:flex;align-items:center;gap:9px;font-weight:600;font-size:13px}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin:0 0 11px;font-weight:600}
+/* Status */
+.status{display:flex;align-items:center;gap:12px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--idle);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--idle) 18%,transparent)}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.dot.bad{background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 20%,transparent)}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 20%,transparent)}
+.dot.busy{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.status .t{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.status .s{color:var(--sub);font-size:12.5px;margin-top:1px;word-break:break-all}
+.bar{height:7px;background:var(--chip);border-radius:99px;overflow:hidden;margin:13px 0 2px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;border-radius:99px;transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:99px;padding:4px 11px 4px 9px;font-size:12.5px}
+.chip b{width:8px;height:8px;border-radius:50%;background:var(--idle)}
+.chip.on b{background:var(--ok)} .chip.off{color:var(--sub)} .chip.bad b{background:var(--bad)}
+.last{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);color:var(--sub);font-size:12.5px}
+.last .err{color:var(--bad);margin-top:3px}
+.actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 15px;background:var(--chip);color:var(--text);font-weight:550}
+button:hover{filter:brightness(.96)} button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:var(--accent-text)}
+button.danger{background:var(--bad);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+/* Switch */
+.switch{position:relative;display:inline-block;width:42px;height:25px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#c7c7cc;border-radius:99px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:21px;height:21px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--ok)} .switch input:checked+span:before{transform:translateX(17px)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .grow{flex:1;min-width:0} .row .l{font-weight:550} .row .h{color:var(--sub);font-size:12.5px}
+.row .x{color:var(--sub);background:none;padding:3px 8px;font-weight:400}
+.row .x:hover{color:var(--bad)}
+/* Segmented */
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;padding:7px 6px;font-size:13px;border-radius:8px;font-weight:550;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.hint{color:var(--sub);font-size:12.5px;margin:10px 2px 4px}
+.warnbox{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);border-radius:10px;padding:11px 13px;margin-top:10px;font-size:13px}
+.warnbox .actions{margin-top:9px}
+/* Ziel */
+.path{display:flex;gap:8px}
+.path input{flex:1;min-width:0;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.path input:focus{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent);border-color:transparent}
+.sub{margin-top:8px;font-size:12.5px;color:var(--sub)} .sub .ok{color:var(--ok)} .sub .bad{color:var(--bad)}
+select{font:inherit;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+details summary{cursor:pointer;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);font-weight:600}
+pre{margin:10px 0 0;background:#111;color:#d6d6d6;padding:11px 12px;border-radius:9px;font:11.5px/1.5 ui-monospace,Menlo,monospace;max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.toast{font-size:12.5px;color:var(--sub);min-height:18px;margin-left:auto}
+.toast.bad{color:var(--bad)}
+footer{color:var(--sub);font-size:11.5px;text-align:center;margin-top:16px}
+footer code{font-size:11px;word-break:break-all}
+</style>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#32a2ff"/><stop offset="1" stop-color="#1a5fe0"/></linearGradient></defs>
+      <rect width="64" height="64" rx="15" fill="url(#g)"/>
+      <path d="M21 15h16l8 8v26a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z" fill="#fff"/>
+      <path d="M26 21v7M31 21v7M36 21v7" stroke="#2468e8" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M32 33v10m0 0-4-4m4 4 4-4" stroke="#2468e8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <div class="grow"><h1>CamImport</h1><p>Kamera anstecken – Videos landen automatisch auf der Festplatte</p></div>
+    <label class="master">Automatik <span class="switch"><input type="checkbox" id="enabled"><span></span></span></label>
+  </header>
+
+  <div class="card">
+    <div class="status"><div class="dot" id="dot"></div><div><div class="t" id="stitle">Lade …</div><div class="s" id="ssub"></div></div></div>
+    <div class="bar" id="barwrap" style="display:none"><i id="bar"></i></div>
+    <div class="chips" id="chips"></div>
+    <div class="last" id="last" style="display:none"></div>
+    <div class="actions"><button id="checkbtn">Prüfen</button><button class="primary" id="runbtn">Import starten</button><span class="toast" id="toast"></span></div>
+  </div>
+
+  <div class="card" id="checkcard" style="display:none">
+    <h2>Prüfergebnis</h2>
+    <div id="checksum" style="font-weight:600"></div>
+    <div class="sub" id="checknote">Nur geprüft – es wurde nichts kopiert oder verändert.</div>
+    <details style="margin-top:10px"><summary>Liste der Videos</summary><pre id="checklist"></pre></details>
+  </div>
+
+  <div class="card">
+    <h2>Nach dem Kopieren</h2>
+    <div class="seg" id="seg">
+      <button data-v="never">Nichts löschen</button>
+      <button data-v="ask">Mit Rückfrage löschen</button>
+      <button data-v="auto">Automatisch löschen</button>
+    </div>
+    <div class="hint" id="deltext"></div>
+    <div class="warnbox" id="warnbox" style="display:none">
+      <b>Automatisch löschen?</b> Nach jeder geprüften Kopie werden die Videos ohne Nachfrage von der Karte gelöscht. Gelöscht wird nur, was sicher auf der Festplatte liegt.
+      <div class="actions"><button class="danger" id="warnyes">Ja, automatisch löschen</button><button id="warnno">Abbrechen</button></div>
+    </div>
+    <div class="row" style="margin-top:6px"><div class="grow"><div class="l">Auch Vorschaudateien (.LRF) kopieren</div><div class="h">Aus = nur die Originalvideos (.MP4)</div></div>
+      <label class="switch"><input type="checkbox" id="lrf"><span></span></label></div>
+  </div>
+
+  <div class="card">
+    <h2>Quellen (Kamera / SD-Karte)</h2>
+    <div id="sources"></div>
+    <div class="row"><div class="grow"><span class="h" id="addhint">Weitere Quelle hinzufügen</span></div>
+      <select id="addsrc"></select><button id="addbtn">Hinzufügen</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Speicherort</h2>
+    <div class="path"><input type="text" id="dest" spellcheck="false"><button id="pickbtn">Ändern …</button></div>
+    <div class="sub" id="deststat"></div>
+    <div class="sub">Unterordner pro Aufnahmedatum (JJJJ-MM-TT). Vorhandene Dateien werden nie überschrieben.</div>
+  </div>
+
+  <div class="card"><details><summary>Protokoll</summary><pre id="log">–</pre></details></div>
+  <footer>Adresse für Lesezeichen: <code id="addr"></code></footer>
+</div>
+<script>
+const T=new URLSearchParams(location.search).get('t');
+let cfg=null,saveTimer=null,confirmAuto=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){
+  const r=await fetch(path+'?t='+T,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  return r.json();
+}
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');
+  clearTimeout(toast.t);if(msg)toast.t=setTimeout(()=>t.textContent='',2500);}
+function changed(){clearTimeout(saveTimer);toast('…');saveTimer=setTimeout(save,300);render(window.__d);}
+async function save(){
+  saveTimer=null;
+  const r=await api('/api/config',cfg);
+  toast(r.ok?'Gespeichert ✓':'Fehler: '+r.error,!r.ok);
+  refresh(true);
+}
+const DEL={never:'Die Videos bleiben auf der Karte. Nichts wird gelöscht.',
+  ask:'Nach der geprüften Kopie fragt ein Fenster, ob die kopierten Videos von der Karte gelöscht werden sollen.',
+  auto:'Nach der geprüften Kopie werden die Videos sofort von der Karte gelöscht – ohne Rückfrage.'};
+function render(d){
+  if(!d||!cfg)return; window.__d=d;
+  const st=d.state||{},mounted=d.mounted||[];
+  $('enabled').checked=!!cfg.enabled; $('lrf').checked=!!cfg.copy_lrf;
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.delete_mode));
+  $('deltext').textContent=DEL[cfg.delete_mode]||''; $('warnbox').style.display=confirmAuto?'block':'none';
+  if(document.activeElement!==$('dest'))$('dest').value=cfg.dest_root;
+  // Status
+  const srcOn=cfg.sources.filter(s=>s.active&&mounted.includes(s.volume_name));
+  let cls='ok',title='Bereit – wartet auf die Kamera',sub='Beim Anstecken wird automatisch kopiert.';
+  if(!d.service_loaded){cls='bad';title='Hintergrunddienst nicht geladen';sub='install.sh ausführen.';}
+  else if(!cfg.enabled){cls='';title='Automatik ausgeschaltet';sub='Es wird nichts automatisch kopiert. „Jetzt prüfen“ geht weiterhin.';}
+  else if(d.running){cls='busy';title=st.message||'Kopiere …';sub=st.current?st.current:'';}
+  else if(srcOn.length&&!d.dest_exists){cls='warn';title='Kamera erkannt – Speicherplatte fehlt';sub='Platte anstecken, dann „Jetzt prüfen & importieren“.';}
+  else if(srcOn.length){cls='ok';title='Kamera angesteckt';sub=srcOn.map(s=>s.volume_name).join(', ');}
+  $('dot').className='dot '+cls; $('stitle').textContent=title; $('ssub').textContent=sub;
+  const pct=(d.running&&st.current_size)?Math.round(100*st.current_done/st.current_size):0;
+  $('barwrap').style.display=(d.running&&st.current_size)?'block':'none'; $('bar').style.width=pct+'%';
+  let chips='';
+  cfg.sources.forEach(s=>{const on=mounted.includes(s.volume_name);
+    chips+='<span class="chip '+(on?'on':'off')+'"><b></b>'+esc(s.volume_name)+(s.active?'':' (aus)')+' · '+(on?'angesteckt':'nicht da')+'</span>';});
+  chips+='<span class="chip '+(d.dest_exists?'on':'bad')+'"><b></b>Ziel · '+(d.dest_exists?'bereit':'nicht da')+'</span>';
+  $('chips').innerHTML=chips;
+  const lr=st.last_run;
+  if(lr){let h='Letzter Lauf: '+esc(lr.time)+' – '+esc(lr.summary);
+    if(lr.errors&&lr.errors.length)h+='<div class="err">Fehler: '+esc(lr.errors.join(' | '))+'</div>';
+    if(lr.conflicts&&lr.conflicts.length)h+='<div class="err">Nicht angefasst (Konflikt): '+esc(lr.conflicts.join(', '))+'</div>';
+    $('last').innerHTML=h;$('last').style.display='block';}
+  // Quellen
+  const box=$('sources');box.innerHTML='';
+  cfg.sources.forEach((s,i)=>{const on=mounted.includes(s.volume_name);
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML='<label class="switch"><input type="checkbox" '+(s.active?'checked':'')+'><span></span></label><div class="grow"><div class="l">'+esc(s.volume_name)+'</div><div class="h">'+(on?'angesteckt':'nicht angesteckt')+'</div></div><button class="x" title="Entfernen">Entfernen</button>';
+    r.querySelector('input').onchange=e=>{s.active=e.target.checked;changed();};
+    r.querySelector('.x').onclick=()=>{cfg.sources.splice(i,1);changed();};
+    box.appendChild(r);});
+  if(!cfg.sources.length)box.innerHTML='<div class="h" style="padding:6px 0">Keine Quelle eingetragen.</div>';
+  const sel=$('addsrc'),cands=mounted.filter(m=>!cfg.sources.some(s=>s.volume_name===m));
+  sel.innerHTML=cands.map(m=>'<option>'+esc(m)+'</option>').join('');
+  sel.style.display=cands.length?'':'none';$('addbtn').style.display=cands.length?'':'none';
+  $('addhint').textContent=cands.length?'Angesteckte Kamera hinzufügen':'Zum Hinzufügen: Kamera oder Karte anstecken';
+  let ds=d.dest_exists?'<span class="ok">● Ordner gefunden</span>':'<span class="bad">● Ordner nicht gefunden – Platte angesteckt?</span>';
+  if(d.dest_free!=null)ds+=' · '+d.dest_free+' GB frei';
+  $('deststat').innerHTML=ds;
+  renderCheck(d);
+  $('log').textContent=(d.log&&d.log.length)?d.log.join('\n'):'Noch keine Einträge.';
+}
+async function refresh(force){
+  try{const d=await api('/api/state');
+    if(force||(!saveTimer&&(!cfg||document.activeElement!==$('dest'))))cfg=JSON.parse(JSON.stringify(d.config));
+    if(!cfg)cfg=JSON.parse(JSON.stringify(d.config));
+    render(d);}catch(e){$('stitle').textContent='Verbindung zum Programm verloren';}
+}
+$('enabled').onchange=e=>{cfg.enabled=e.target.checked;changed();};
+$('lrf').onchange=e=>{cfg.copy_lrf=e.target.checked;changed();};
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.v==='auto'&&cfg.delete_mode!=='auto'){confirmAuto=true;render(window.__d);return;}
+  confirmAuto=false;cfg.delete_mode=b.dataset.v;changed();});
+$('warnyes').onclick=()=>{confirmAuto=false;cfg.delete_mode='auto';changed();};
+$('warnno').onclick=()=>{confirmAuto=false;render(window.__d);};
+$('addbtn').onclick=()=>{const v=$('addsrc').value;if(v){cfg.sources.push({volume_name:v,active:true});changed();}};
+const commitDest=()=>{const v=$('dest').value.trim();if(v&&v!==cfg.dest_root){cfg.dest_root=v;changed();}};
+$('dest').onchange=commitDest;$('dest').onkeydown=e=>{if(e.key==='Enter'){commitDest();$('dest').blur();}};
+$('pickbtn').onclick=async()=>{toast('Ordnerauswahl …');
+  const r=await api('/api/choose-dest',{start:$('dest').value});
+  if(r.path){cfg.dest_root=r.path;$('dest').value=r.path;changed();}else toast('Keine Auswahl');};
+let pendingCheck=null;
+$('checkbtn').onclick=async()=>{toast('Prüfe …');$('checkbtn').disabled=true;
+  const r=await api('/api/check',{});pendingCheck=r.token;
+  for(let i=0;i<60;i++){await new Promise(x=>setTimeout(x,1000));await refresh();
+    if(window.__d&&window.__d.check&&window.__d.check.token===pendingCheck)break;}
+  $('checkbtn').disabled=false;toast(window.__d&&window.__d.check&&window.__d.check.token===pendingCheck?'Geprüft ✓':'Keine Antwort – Dienst geladen?',!(window.__d&&window.__d.check&&window.__d.check.token===pendingCheck));};
+$('runbtn').onclick=async()=>{const r=await api('/api/run',{});toast(r.msg);setTimeout(()=>refresh(),1500);};
+function renderCheck(d){const c=d.check;const card=$('checkcard');if(!c){card.style.display='none';return;}
+  card.style.display='block';const gb=n=>(n/1024**3).toFixed(1);
+  let t;
+  if(!c.found){t='Keine Kamera angesteckt';}
+  else{t=c.plan.length+' Videos ('+gb(c.bytes)+' GB) würden kopiert';
+    if(c.skipped)t+=' · '+c.skipped+' schon vorhanden';
+    if(c.conflicts.length)t+=' · '+c.conflicts.length+' Konflikte (werden nicht angefasst)';
+    if(c.empty&&c.empty.length)t+=' · leer: '+c.empty.join(', ');}
+  const perm=(c.errors||[]).some(e=>e.indexOf('Keine Berechtigung')>=0);
+  if(perm){t='macOS erlaubt dem Hintergrunddienst den Zugriff auf Kamera/Platte noch nicht';
+    t+='<div style="font-weight:400;margin-top:8px;font-size:13px">So behebst du das (einmalig): <b>Systemeinstellungen → Datenschutz &amp; Sicherheit → Festplattenvollzugriff</b> → „+“ → Cmd+Shift+G → diesen Pfad einfügen, Python.app wählen und einschalten:<br><code style="font-size:11.5px;word-break:break-all">/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app</code><br>Danach noch einmal „Prüfen“.</div>';}
+  else if(c.errors&&c.errors.length)t+='<div class="err" style="color:var(--bad);font-weight:400">'+esc(c.errors.join(' | '))+'</div>';
+  $('checksum').innerHTML=(c.found&&!c.plan.length&&!c.errors.length?'Nichts zu kopieren – alles schon auf der Platte':t);
+  const g={};c.plan.forEach(x=>{(g[x.date]=g[x.date]||[]).push(x);});
+  $('checklist').textContent=Object.keys(g).sort().map(k=>k+'  ('+g[k].length+' Videos)\n'+g[k].map(x=>'   '+x.name+'  '+gb(x.size)+' GB').join('\n')).join('\n')||'–';
+  $('checknote').textContent='Stand '+c.time+' · nur geprüft, nichts kopiert oder verändert.';}
+$('addr').textContent=location.href;
+refresh(true);setInterval(()=>refresh(),2000);
+</script>
+</html>

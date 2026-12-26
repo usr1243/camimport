@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "enabled": true,
+  "dest_root": "/Volumes/Meine Platte/DJI Osmo Action 6",
+  "sources": [
+    {"volume_name": "Action 6", "active": true},
+    {"volume_name": "OsmoAction", "active": true}
+  ],
+  "copy_lrf": false,
+  "delete_mode": "never",
+  "ask_timeout_seconds": 600,
+  "debounce_seconds": 8
+}
