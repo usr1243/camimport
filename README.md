@@ -10,11 +10,11 @@ _A small Mac program: plug in the camera, and the new videos are copied to your 
 
 ### Problem
 
-Nach jeder Motorradfahrt liegen Videos auf der Kamera. Vor der nächsten Fahrt muss sie leer sein. Also kopiert man von Hand, sucht zusammen, was schon auf der Platte liegt, und hofft beim Löschen, dass nichts fehlt.
+Nach dem Filmen geht es von Hand weiter: Ordner suchen, nachsehen, was schon auf der Festplatte liegt, kopieren und warten. Wer danach auf der Kamera Platz macht, hofft, dass nichts fehlt.
 
 ### Lösung
 
-CamImport merkt, wenn eine DJI Osmo Action 6 angesteckt wird, und kopiert nur die Videos, die es auf der Festplatte noch nicht gibt. Sie kommen in Ordner nach Aufnahmedatum.
+CamImport merkt, wenn eine DJI Osmo Action 6 angesteckt wird, und fängt von selbst an zu kopieren. Das geht schnell, weil es nur die Videos holt, die auf der Festplatte noch fehlen. Sie kommen in Ordner nach Aufnahmedatum.
 
 Nach dem Kopieren liest das Programm jede Datei noch einmal und vergleicht sie mit dem Original. Vorhandene Dateien überschreibt es nie. Löschen auf der Kamera ist am Anfang ausgeschaltet. Wer es einschaltet, wird auf Wunsch jedes Mal gefragt, und gelöscht wird nur, was geprüft auf der Platte liegt.
 
@@ -32,11 +32,11 @@ Die Tests laufen mit nachgebauten Laufwerken und decken doppelte Dateien, Abbrü
 
 ### Problem
 
-After every motorbike ride there are videos on the camera, and it has to be empty before the next one. So you copy by hand, work out what is already on the drive, and hope nothing is missing when you delete.
+After filming, the rest is manual: find the folder, check what is already on the drive, copy and wait. When you then make room on the camera, you hope nothing is missing.
 
 ### Solution
 
-CamImport notices when a DJI Osmo Action 6 is plugged in and copies only the videos that are not on the drive yet. They go into folders by recording date.
+CamImport notices when a DJI Osmo Action 6 is plugged in and starts copying by itself. It is quick because it only fetches the videos that are not on the drive yet. They go into folders by recording date.
 
 After copying, the program reads every file again and compares it with the original. It never overwrites existing files. Deleting from the camera is off at first. If you turn it on, the program can ask you every time, and it only deletes what has been checked on the drive.
 
